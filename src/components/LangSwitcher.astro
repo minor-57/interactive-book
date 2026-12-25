@@ -1,0 +1,29 @@
+---
+import { languages, translations } from "../content";
+import { Globe, ChevronDown } from "lucide-astro";
+import { url, type Page, type PageProps } from "../atlas";
+
+interface Props extends PageProps { page: Page }
+const { lang, page } = Astro.props;
+---
+
+<label class="relative flex items-center gap-1.5 font-bold text-sm">
+    <Globe size={18} />
+    {lang.toUpperCase()}
+    <ChevronDown size={15} />
+    {/* Каждый вариант хранит адрес той же страницы на другом языке. onchange выполняется в браузере. */}
+    <select
+        class="absolute inset-0 w-full opacity-0"
+        aria-label="Language"
+        onchange="location.href=this.value"
+    >
+        {languages.map((l) => (
+            <option
+                selected={l === lang}
+                value={url(l, page)}
+            >
+                {translations[l].languageName}
+            </option>
+        ))}
+    </select>
+</label>

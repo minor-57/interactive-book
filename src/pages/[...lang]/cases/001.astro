@@ -1,0 +1,24 @@
+---
+import ArticleLayout from "../../../layouts/ArticleLayout.astro";
+import MethodCards from "../../../components/MethodCards.astro";
+import { languagePaths, atlas, type PageProps } from "../../../atlas";
+
+// Astro создаёт по одной странице для каждого языка.
+export const getStaticPaths = languagePaths;
+type Props = PageProps;
+const { lang } = Astro.props;
+const page = "case001";
+const { t } = atlas(lang);
+---
+
+<ArticleLayout lang={lang} page={page}>
+    <b class="text-indigo-700">{t.case001.patient}</b>
+    <p>{t.case001.history}</p>
+    <h2>{t.case001.diagnosisHeading}</h2>
+    <p>{t.case001.diagnosis}</p>
+    <h2>{t.case001.imagesHeading}</h2>
+    <MethodCards lang={lang} />
+    <h2>{t.case001.treatmentHeading}</h2>
+    <p>{t.case001.treatment}</p>
+    <p>{t.case001.followUp}</p>
+</ArticleLayout>

@@ -1,0 +1,15 @@
+---
+import { ArrowRight } from "lucide-astro";
+import { atlas, type PageProps } from "../atlas";
+
+type Props = PageProps;
+const { t, link } = atlas(Astro.props.lang);
+---
+
+<a class="card" href={link("case001")}>
+    <span>
+        <small>{t.case001.label}</small>
+        <b>{t.case001.title}</b>
+    </span>
+    <ArrowRight class="ml-auto shrink-0" />
+</a>

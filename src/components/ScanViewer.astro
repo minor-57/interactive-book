@@ -1,0 +1,83 @@
+---
+import { Expand, X } from "lucide-astro";
+import type { ImageMetadata } from "astro";
+import { atlas, type PageProps } from "../atlas";
+
+interface Props extends PageProps {
+    title: string;
+    // Оригинал и версия с пояснениями, в порядке кнопок на странице.
+    images: [ImageMetadata, ImageMetadata];
+}
+const { lang, title, images } = Astro.props;
+const { t } = atlas(lang);
+---
+
+<div class="flex gap-2 text-sm flex-wrap">
+    {/* В data-img записываем адрес снимка для скрипта ниже. aria-pressed отмечает выбранную кнопку. */}
+    {images.map((img, i) => (
+        <button
+            class="rounded-full px-4 py-3 bg-slate-100 aria-pressed:bg-indigo-600 aria-pressed:text-white"
+            data-img={img.src}
+            aria-pressed={i === 0}
+        >
+            {i === 0 ? t.viewer.original : t.viewer.annotated}
+        </button>
+    ))}
+</div>
+<button
+    id="zoom"
+    class="relative rounded-2xl overflow-hidden bg-black"
+>
+    <img
+        id="scan"
+        class="w-full max-h-[65vh] object-contain"
+        src={images[0].src}
+        alt={title}
+    />
+    <span
+        class="absolute bottom-3 right-3 bg-black/70 text-white p-3 rounded-full"
+        aria-label={t.viewer.zoom}
+    >
+        <Expand />
+    </span>
+</button>
+{/* Форма с method="dialog" закрывает окно без отправки данных на сервер. */}
+<dialog>
+    <form method="dialog">
+        <button
+            class="absolute top-2 right-2 bg-black/80 p-3 rounded-full"
+            aria-label={t.viewer.close}
+        >
+            <X />
+        </button>
+    </form>
+    <img
+        alt={title}
+        class="max-h-[92vh] object-contain"
+    />
+</dialog>
+<script is:inline>
+    const scan = document.querySelector("#scan"),
+        modal = document.querySelector("dialog");
+    const choices =
+        document.querySelectorAll("[data-img]");
+    choices.forEach(
+        (btn) =>
+            (btn.onclick = () => {
+                // Браузер даёт доступ к атрибуту data-img через dataset.img. Меняем снимок без перезагрузки.
+                scan.src = btn.dataset.img;
+                choices.forEach((other) =>
+                    other.setAttribute(
+                        "aria-pressed",
+                        String(other === btn),
+                    ),
+                );
+            }),
+    );
+    document.querySelector("#zoom").onclick =
+        () => {
+            modal.querySelector("img").src =
+                scan.src;
+            modal.showModal();
+        };
+</script>

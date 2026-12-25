@@ -1,0 +1,24 @@
+---
+import { atlas, type PageProps } from "../atlas";
+
+type Props = PageProps;
+const { lang } = Astro.props;
+const { t, link } = atlas(lang);
+---
+
+{/* Значения PUBLIC_AUTHOR и PUBLIC_EMAIL можно задать в .env перед сборкой. Если их нет, видны заглушки. */}
+<footer class="mt-16 border-t border-slate-200 py-9 text-sm text-slate-600">
+    <div class="wrap flex gap-5 flex-wrap justify-between">
+        <div>
+            © 2026 · {t.siteName}
+            <p class="mt-2">{t.footer.audience}</p>
+        </div>
+        <a href={link("about")}>{t.nav.about}</a>
+        <div>
+            {t.footer.author} — {import.meta.env.PUBLIC_AUTHOR || "…"}
+            <br />
+            {t.footer.contact} —{" "}
+            {import.meta.env.PUBLIC_EMAIL || "atlas@example.org"}
+        </div>
+    </div>
+</footer>

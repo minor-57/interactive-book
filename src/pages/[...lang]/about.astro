@@ -1,0 +1,23 @@
+---
+import { ArrowRight } from "lucide-astro";
+import ArticleLayout from "../../layouts/ArticleLayout.astro";
+import { languagePaths, atlas, type PageProps } from "../../atlas";
+
+// Astro создаёт по одной странице для каждого языка.
+export const getStaticPaths = languagePaths;
+type Props = PageProps;
+const { lang } = Astro.props;
+const page = "about";
+const { t, link } = atlas(lang);
+---
+
+<ArticleLayout lang={lang} page={page}>
+    <h2>{t.book.title}</h2>
+    <p>
+        {t.book.summary} {t.book.instructions}
+    </p>
+    <a class="card" href={link("case001")}>
+        {t.case001.open}
+        <ArrowRight class="ml-auto" />
+    </a>
+</ArticleLayout>

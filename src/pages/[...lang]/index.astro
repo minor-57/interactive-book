@@ -1,0 +1,62 @@
+---
+import { BookOpen, ClipboardPlus, ScanLine, ArrowUpRight, Layers, ArrowRight } from "lucide-astro";
+import AtlasLayout from "../../layouts/AtlasLayout.astro";
+import Book from "../../components/Book.astro";
+import SearchBox from "../../components/SearchBox.astro";
+import { languagePaths, atlas, type PageProps } from "../../atlas";
+
+// Astro создаёт по одной странице для каждого языка.
+export const getStaticPaths = languagePaths;
+type Props = PageProps;
+const { lang } = Astro.props;
+const page = "home";
+const { t, titles, link } = atlas(lang);
+const cards = [
+    { icon: ClipboardPlus, section: "diseases", description: t.book.diseasesDescription },
+    { icon: ScanLine, section: "methods", description: t.book.methodsDescription },
+] as const;
+---
+
+<AtlasLayout lang={lang} page={page}>
+    <section class="hero mt-7">
+        <div class="min-[701px]:w-[59%]">
+            <div class="flex items-center gap-2 text-indigo-700 font-bold text-xs uppercase tracking-widest mb-5">
+                <BookOpen size={17} />
+                {t.book.label}
+            </div>
+            <h1 data-pagefind-meta="title">{titles[page]}</h1>
+            <p class="mt-5 max-w-[470px] md:text-lg">{t.book.summary}</p>
+            <SearchBox lang={lang} />
+        </div>
+        {/* Передаём массив строк дочернему компоненту Book.astro через свойство title. */}
+        <Book title={t.book.cover} />
+    </section>
+    <h2 class="mt-10 mb-6">{t.book.sections}</h2>
+    <div class="grid md:grid-cols-2 gap-5">
+        {cards.map(({ icon: Icon, section, description }) => (
+            <a href={link(section)} class="card">
+                <span class="icon">
+                    <Icon size={30} />
+                </span>
+                <span>
+                    <b>{titles[section]}</b>
+                    <small>{description}</small>
+                </span>
+                <ArrowUpRight
+                    class="ml-auto shrink-0"
+                    size={23}
+                />
+            </a>
+        ))}
+    </div>
+    <a href={link("case001")} class="card mt-5">
+        <span class="icon">
+            <Layers />
+        </span>
+        <span>
+            <small>{t.case001.label}</small>
+            <b>{t.case001.title}</b>
+        </span>
+        <ArrowRight class="ml-auto shrink-0" />
+    </a>
+</AtlasLayout>

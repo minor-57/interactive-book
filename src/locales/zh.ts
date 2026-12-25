@@ -1,0 +1,56 @@
+export default {
+    languageName: "中文",
+    siteName: "儿童肿瘤学",
+    nav: {
+        home: "首页",
+        diseases: "疾病",
+        methods: "检查方法",
+        about: "关于本书",
+    },
+    book: {
+        label: "互动图书",
+        title: "儿童肿瘤影像诊断图谱",
+        summary: "配合纸质书各章节的临床病例与诊断影像。",
+        sections: "图谱目录",
+        diseasesDescription: "按疾病组浏览临床病例",
+        methodsDescription: "影像与注释",
+        instructions: "扫描纸质书中的二维码，直接查看相应病例或检查。也可以浏览图谱目录或搜索主题。",
+        cover: ["图谱", "儿童肿瘤影像诊断"],
+    },
+    search: {
+        placeholder: "搜索疾病或检查方法",
+        empty: "未找到结果",
+        label: "搜索",
+    },
+    diseases: {
+        boneTumors: "骨肿瘤",
+    },
+    case001: {
+        label: "临床病例 1",
+        title: "右髂骨骨肉瘤",
+        patient: "患者 15 岁 · II 期",
+        history: "患者于2021年1月出现右臀部疼痛，神经科治疗无效，后按计划入院。",
+        diagnosisHeading: "诊断",
+        diagnosis: "初步检查包括超声、磁共振、胸部CT和全身骨显像。CT引导下穿刺活检证实了诊断。",
+        treatmentHeading: "治疗与随访",
+        treatment: "2021年4月至8月接受五个疗程的化疗后，磁共振及CT复查显示肿瘤缩小。计划切除右髂骨并置入临时间隔器。",
+        followUp: "恢复后又接受了四个疗程的化疗。2021年12月22日CT复查未见残余肿瘤生长或转移。",
+        open: "查看病例",
+        imagesHeading: "病例影像",
+    },
+    methods: {
+        mri: "磁共振成像 (MRI)",
+        xray: "X线摄影",
+    },
+    viewer: {
+        original: "原图",
+        annotated: "标注图",
+        zoom: "放大",
+        close: "关闭",
+    },
+    footer: {
+        audience: "供医学专业人员使用",
+        author: "作者",
+        contact: "联系方式",
+    },
+};

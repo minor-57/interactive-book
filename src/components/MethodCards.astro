@@ -1,0 +1,23 @@
+---
+import { ArrowUpRight } from "lucide-astro";
+import mri from "../img/mrt/osteosarcoma-mrt-case-1.jpg";
+import xray from "../img/rg/osteosarcoma-rg-case-1.png";
+import { atlas, type PageProps } from "../atlas";
+
+type Props = PageProps;
+const { titles, link } = atlas(Astro.props.lang);
+const methods = [{ page: "mri", image: mri }, { page: "xray", image: xray }] as const;
+---
+
+{/* Карточки МРТ и рентгенографии нужны в двух местах — в каталоге методов и в описании случая. */}
+{methods.map(({ page, image }) => (
+    <a class="card" href={link(page)}>
+        <img
+            class="w-20 h-20 rounded-xl object-cover"
+            alt=""
+            src={image.src}
+        />
+        <b>{titles[page]}</b>
+        <ArrowUpRight class="ml-auto shrink-0" />
+    </a>
+))}

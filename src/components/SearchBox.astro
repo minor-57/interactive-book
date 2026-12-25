@@ -1,0 +1,132 @@
+---
+import { Search, ArrowRight } from "lucide-astro";
+import { atlas, type Page, type PageProps } from "../atlas";
+
+type Props = PageProps;
+const { t, titles, link } = atlas(Astro.props.lang);
+// Локальный список для поиска по заголовкам и ключевым словам. Он работает и без индекса Pagefind.
+const keywords: Record<Page, string> = {
+    home: t.book.summary,
+    diseases: t.diseases.boneTumors,
+    methods: t.book.methodsDescription,
+    case001: [
+        t.diseases.boneTumors, t.case001.label, t.case001.title,
+        t.methods.mri, t.methods.xray, t.case001.patient, t.case001.history,
+        t.case001.diagnosisHeading, t.case001.diagnosis,
+        t.case001.treatmentHeading, t.case001.treatment,
+    ].join(" "),
+    mri: "",
+    xray: "",
+    about: "",
+};
+const fallback = (Object.keys(titles) as Page[]).map(page => ({
+    title: titles[page],
+    url: link(page),
+    keywords: keywords[page],
+}));
+---
+
+<div
+    class="relative mt-7 max-w-[505px]"
+    data-pagefind-ignore
+>
+    <form class="bg-white shadow-lg shadow-indigo-900/5 rounded-2xl p-2 pl-4 flex gap-3 items-center">
+        <Search
+            class="text-slate-400 shrink-0"
+            size={21}
+        />
+        <input
+            id="search"
+            class="min-w-0 flex-1 outline-none text-sm md:text-base"
+            type="search"
+            placeholder={t.search.placeholder}
+            aria-label={t.search.placeholder}
+            autocomplete="off"
+        />
+        <button
+            class="p-3 bg-indigo-600 hover:bg-indigo-700 rounded-xl text-white"
+            aria-label={t.search.label}
+        >
+            <ArrowRight size={21} />
+        </button>
+    </form>
+    <div
+        id="results"
+        aria-live="polite"
+        class="absolute top-full mt-2 w-full bg-white rounded-xl shadow-xl max-h-64 overflow-auto z-20 empty:hidden"
+    ></div>
+</div>
+
+{/* is:inline оставляет скрипт в HTML. Через define:vars Astro передаёт в браузер данные из frontmatter. */}
+<script
+    is:inline
+    define:vars={{
+        fallback,
+        empty: t.search.empty,
+        dev: import.meta.env.DEV,
+    }}
+>
+    const input = document.querySelector("#search"),
+        results = document.querySelector("#results");
+    // Каждый запрос получает свой номер. Так медленный ответ не заменит результаты более свежего запроса.
+    let generation = 0;
+    async function search(all = false) {
+        const q = input.value.trim().toLowerCase(),
+            current = ++generation;
+        results.replaceChildren();
+        if (!q && !all) return;
+        let hits = fallback.filter((x) =>
+            (x.title + " " + x.keywords)
+                .toLowerCase()
+                .includes(q),
+        );
+        // npm run build создаёт индекс после сборки Astro. В режиме разработки используем только fallback.
+        // Если Pagefind ничего не нашёл или не загрузился, сохраняем локальные совпадения.
+        if (q && !dev) {
+            try {
+                const engine =
+                    await import("/pagefind/pagefind.js");
+                const found = await engine.search(q);
+                const pages = await Promise.all(
+                    found.results
+                        .slice(0, 12)
+                        .map((r) => r.data()),
+                );
+                if (pages.length)
+                    hits = pages.map((p) => ({
+                        url: p.url,
+                        title: p.meta.title,
+                    }));
+            } catch (e) {
+                console.warn(e);
+            }
+        }
+        if (current !== generation) return;
+        if (!hits.length) results.textContent = empty;
+        for (const hit of hits) {
+            const a = document.createElement("a");
+            a.href = hit.url;
+            a.textContent = hit.title;
+            results.append(a);
+        }
+    }
+    input.oninput = () => search();
+    // При отправке пустой формы показываем все страницы. При очистке поля во время ввода скрываем список.
+    input.form.onsubmit = (e) => {
+        e.preventDefault();
+        search(true);
+    };
+    // Увеличиваем номер, чтобы ещё не завершившийся поиск не открыл закрытый список.
+    function dismiss() {
+        generation++;
+        results.replaceChildren();
+    }
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") dismiss();
+    });
+    document.addEventListener("click", (e) => {
+        if (!input.form.parentElement.contains(e.target))
+            dismiss();
+    });
+    if (location.hash === "#search") input.focus();
+</script>

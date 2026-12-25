@@ -1,0 +1,24 @@
+---
+import AtlasLayout from "./AtlasLayout.astro";
+import { atlas, type Page, type PageProps } from "../atlas";
+
+interface Props extends PageProps { page: Page }
+const { lang, page } = Astro.props;
+const { link, t, titles } = atlas(lang);
+---
+
+<AtlasLayout lang={lang} page={page}>
+    <article>
+        {/* Путь к текущей странице и заголовок общие для всех внутренних разделов. */}
+        <div class="flex flex-wrap gap-2 text-sm text-indigo-700">
+            <a href={link("home")}>{t.nav.home}</a>
+            {page === "case001" && <a href={link("diseases")}>/ {t.nav.diseases}</a>}
+            {(page === "mri" || page === "xray") && (
+                <a href={link("methods")}>/ {t.nav.methods}</a>
+            )}{" "}
+            / {page === "case001" ? t.case001.label : titles[page]}
+        </div>
+        <h1 data-pagefind-meta="title">{titles[page]}</h1>
+        <slot />
+    </article>
+</AtlasLayout>

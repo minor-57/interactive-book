@@ -1,0 +1,56 @@
+export default {
+    languageName: "English",
+    siteName: "Pediatric oncology",
+    nav: {
+        home: "Home",
+        diseases: "Diseases",
+        methods: "Imaging methods",
+        about: "About",
+    },
+    book: {
+        label: "Interactive book",
+        title: "Atlas of diagnostic imaging in pediatric oncology",
+        summary: "Clinical cases and diagnostic images accompanying the printed chapters.",
+        sections: "Atlas sections",
+        diseasesDescription: "Clinical cases by disease group",
+        methodsDescription: "Images and annotations",
+        instructions: "Scan a QR code in the printed book to open the corresponding case or study. You can also browse an atlas section or search by topic.",
+        cover: ["Atlas", "of diagnostic imaging", "in pediatric oncology"],
+    },
+    search: {
+        placeholder: "Search by disease or method",
+        empty: "No results",
+        label: "Search",
+    },
+    diseases: {
+        boneTumors: "Bone tumors",
+    },
+    case001: {
+        label: "Clinical case 1",
+        title: "Osteosarcoma of the right ilium",
+        patient: "Patient aged 15 · Stage II",
+        history: "Right buttock pain began in January 2021. Neurological treatment was ineffective. The patient was admitted as planned.",
+        diagnosisHeading: "Diagnosis",
+        diagnosis: "Initial studies included ultrasound, MRI, chest CT and a bone scan. A CT-guided core biopsy confirmed the diagnosis.",
+        treatmentHeading: "Treatment and follow-up",
+        treatment: "Five chemotherapy cycles from April to August 2021 were followed by a reduction in tumor size on MRI and CT. The team planned resection of the right ilium with a temporary spacer.",
+        followUp: "After recovery the patient received four more cycles. CT on December 22, 2021 showed no residual tumor growth or metastases.",
+        open: "Open case",
+        imagesHeading: "Case images",
+    },
+    methods: {
+        mri: "Magnetic resonance imaging (MRI)",
+        xray: "Radiography (X-ray)",
+    },
+    viewer: {
+        original: "Original",
+        annotated: "Annotated",
+        zoom: "Enlarge",
+        close: "Close",
+    },
+    footer: {
+        audience: "For medical professionals",
+        author: "Author",
+        contact: "Contact",
+    },
+};

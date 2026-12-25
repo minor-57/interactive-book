@@ -1,0 +1,44 @@
+---
+import { BookOpen, Search } from "lucide-astro";
+import LangSwitcher from "./LangSwitcher.astro";
+import { atlas, type Page, type PageProps } from "../atlas";
+
+interface Props extends PageProps { page: Page }
+const { lang, page } = Astro.props;
+const { t, link } = atlas(lang);
+const nav = ["home", "diseases", "methods", "about"] as const;
+---
+
+{/* В фигурных скобках Astro вычисляет выражения при сборке. Например, {t.siteName} выводит название сайта. */}
+<header>
+    <div class="wrap flex items-center justify-between gap-4 py-5 flex-wrap">
+        <a
+            href={link("home")}
+            class="flex items-center gap-3 font-extrabold tracking-tight text-lg"
+        >
+            <span class="bg-indigo-600 text-white rounded-xl p-2.5">
+                <BookOpen size={24} />
+            </span>
+            {t.siteName}
+        </a>
+        {/* map создаёт по ссылке на каждый пункт nav. aria-current отмечает текущую страницу. */}
+        <nav class="flex max-[960px]:order-last max-[960px]:w-full justify-between gap-3 lg:gap-9 text-sm max-sm:text-xs font-semibold">
+            {nav.map((item) => (
+                <a
+                    href={link(item)}
+                    aria-current={page === item ? "page" : undefined}
+                >
+                    {t.nav[item]}
+                </a>
+            ))}
+        </nav>
+        <div class="flex gap-4 items-center">
+            {page !== "home" && (
+                <a href={link("home") + "#search"} aria-label={t.search.label}>
+                    <Search size={21} />
+                </a>
+            )}
+            <LangSwitcher lang={lang} page={page} />
+        </div>
+    </div>
+</header>

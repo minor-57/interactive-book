@@ -1,0 +1,29 @@
+---
+import "../style.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { atlas, type Page, type PageProps } from "../atlas";
+
+interface Props extends PageProps { page: Page }
+const { lang, page } = Astro.props;
+const { t, titles } = atlas(lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{titles[page]} · {t.siteName}</title>
+        <meta name="robots" content="noindex" />
+    </head>
+    <body>
+        <Header lang={lang} page={page} />
+        {/* Pagefind индексирует содержимое main, пропускает блоки с data-pagefind-ignore и берёт заголовок из h1. */}
+        <main class="wrap" data-pagefind-body>
+            {/* Astro вставляет сюда содержимое из файла текущей страницы. */}
+            <slot />
+        </main>
+        <Footer lang={lang} />
+    </body>
+</html>
