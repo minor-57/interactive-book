@@ -1,12 +1,23 @@
 @import "tailwindcss";
 @import "@fontsource-variable/manrope";
 body{font-family:"Manrope Variable",sans-serif;color:#242942}
-.wrap{width:min(1160px,90%);margin:auto}
+/* Основное содержимое заполняет свободную высоту между шапкой и подвалом. */
+.page-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+.page-shell > main {
+    flex: 1 0 auto;
+    padding-bottom: clamp(28px, 4vw, 52px);
+}
+.wrap{width:min(1160px,90%);margin-inline:auto}
 header{border-bottom:1px solid #e8ebf3}
 nav a:hover,nav a[aria-current],footer a:hover{color:#594adb}
 button,summary,select{cursor:pointer}
 .hero{background:linear-gradient(112deg,#f6f7ff,#edf1ff 60%,#def2fa);position:relative;isolation:isolate;border-radius:32px;padding:clamp(28px,4.4vw,70px)}
-.book{position:absolute;width:44%;height:100%;right:1%;top:0;z-index:-1}
+.book{position:absolute;width:30%;height:84%;right:7%;top:8%;object-fit:contain;filter:drop-shadow(0 12px 14px #23295330)}
 h1,h2{font-weight:750;letter-spacing:-.037em;line-height:1.13;text-wrap:balance}
 h1{font-size:clamp(32px,3.55vw,51px)}
 h2{font-size:clamp(24px,2.4vw,34px)}
@@ -17,12 +28,12 @@ p{color:#555f77;line-height:1.65}
 .card:nth-child(2) .icon{background:#ddf7f6;color:#0f9599}
 .card b{font-size:21px;letter-spacing:-.025em}
 .card small{display:block;color:#606982;margin-top:5px;font-size:14px}
-article{max-width:850px;margin:52px auto;display:grid;gap:24px;font-size:18px}
+article{margin-top:52px;display:grid;gap:24px;font-size:18px}
 article h2{margin-top:14px}
 dialog{margin:auto;background:#111425;color:white;border-radius:18px}
 dialog::backdrop{background:#111425cc}
 #results a{display:block;padding:14px;border-bottom:1px solid #edf0f7}
 #results a:hover{background:#f4f4ff}
 @media(max-width:850px){.hero{padding:30px}.card{padding:18px;gap:12px}.card b{font-size:17px}.icon{width:46px;height:46px}.card small{font-size:13px}}
-@media(max-width:700px){.book{position:relative;width:80%;max-width:260px;margin:12px auto -20px}.hero{padding:24px 20px;border-radius:22px}h1{font-size:clamp(26px,7vw,34px)}article{margin:28px auto;font-size:16px}.wrap{width:92%}}
+@media(max-width:700px){.book{position:static;width:60%;max-width:210px;height:auto;margin:24px auto 4px}.hero{padding:24px 20px;border-radius:22px}h1{font-size:clamp(26px,7vw,34px)}article{margin-top:28px;font-size:16px}.wrap{width:92%}}
 

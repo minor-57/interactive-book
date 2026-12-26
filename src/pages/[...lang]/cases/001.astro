@@ -1,24 +1,108 @@
 ---
-import ArticleLayout from "../../../layouts/ArticleLayout.astro";
-import MethodCards from "../../../components/MethodCards.astro";
+import StudyPanel from "../../../components/StudyPanel.astro";
+import ScanViewer from "../../../components/ScanViewer.astro";
+import originalMRI from "../../../img/mrt/osteosarcoma-mrt-case-1.jpg";
+import annotatedMRI from "../../../img/mrt/osteosarcoma-mrt-case-1-decr.png";
+import UltrasoundReport from "../../../components/UltrasoundReport.astro";
+import PhotoGallery from "../../../components/PhotoGallery.astro";
+import { ChevronDown } from "lucide-astro";
+import type { ImageMetadata } from "astro";
+import CaseLayout from "../../../layouts/CaseLayout.astro";
 import { languagePaths, atlas, type PageProps } from "../../../atlas";
 
-// Astro создаёт по одной странице для каждого языка.
 export const getStaticPaths = languagePaths;
 type Props = PageProps;
 const { lang } = Astro.props;
-const page = "case001";
-const { t } = atlas(lang);
+const { case001: study, methods } = atlas(lang).t;
+const [ultrasound, mri, ...otherScans] = study.scans;
+
+// Берём только фотографии этого случая и сортируем по номеру в имени файла.
+const files = import.meta.glob<ImageMetadata>("../../../img/photo/osteosarcoma-pacient-case-1-*.png", {
+    eager: true,
+    import: "default",
+});
+const photos = Object.keys(files)
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
+    .map(name => files[name]);
 ---
 
-<ArticleLayout lang={lang} page={page}>
-    <b class="text-indigo-700">{t.case001.patient}</b>
-    <p>{t.case001.history}</p>
-    <h2>{t.case001.diagnosisHeading}</h2>
-    <p>{t.case001.diagnosis}</p>
-    <h2>{t.case001.imagesHeading}</h2>
-    <MethodCards lang={lang} />
-    <h2>{t.case001.treatmentHeading}</h2>
-    <p>{t.case001.treatment}</p>
-    <p>{t.case001.followUp}</p>
-</ArticleLayout>
+<CaseLayout lang={lang} page="case001">
+    <div class="case md:text-lg">
+        <p>{study.patient} <strong>{study.title.toLocaleLowerCase(lang)}</strong> {study.history}</p>
+
+        <section class="exam">
+            <h2>{study.examHeading}</h2>
+            <button type="button" class="toggle" aria-expanded="false" aria-controls="appearance">
+                {study.appearance}
+                <ChevronDown size={20} aria-hidden="true" />
+            </button>
+            <PhotoGallery id="appearance" lang={lang} label={study.appearance} photos={photos} />
+        </section>
+
+        <section class="imaging">
+            <h2>{study.imagesHeading}</h2>
+            <div class="methods">
+                <button type="button" class="toggle" aria-expanded="false" aria-controls="ultrasound">
+                    {ultrasound}
+                    <ChevronDown size={20} aria-hidden="true" />
+                </button>
+                <button type="button" class="toggle" aria-expanded="false" aria-controls="mri">
+                    {mri}
+                    <ChevronDown size={20} aria-hidden="true" />
+                </button>
+                {otherScans.map(label => <button type="button" disabled>{label}</button>)}
+            </div>
+            <UltrasoundReport report={study.ultrasound} />
+            <StudyPanel id="mri" title={methods.mri}>
+                <ScanViewer lang={lang} title={methods.mri}
+                    images={[originalMRI, annotatedMRI]} description={study.mriDescription} />
+            </StudyPanel>
+        </section>
+
+        <p>{study.diagnosis}</p>
+        <p>{study.treatment}</p>
+        <p>{study.surgeryIntro} <strong>{study.surgery}</strong></p>
+
+        <section class="operation">
+            <h2>{study.operationHeading}</h2>
+            <button type="button" disabled>{study.steps}</button>
+        </section>
+
+        <p>{study.followUp}</p>
+        <p>{study.outcome}</p>
+    </div>
+</CaseLayout>
+
+<style>
+    .case {display: grid; gap: 1.27em; overflow-wrap: anywhere}
+    strong {color: #c92f39; font-weight: 700}
+    .exam {margin-top: 1.32em; min-width: 0}
+    .toggle {display: flex; align-items: center; justify-content: center; gap: .6em; cursor: pointer}
+    .toggle:hover {background: #5144d5}
+    .toggle[aria-expanded="true"] :global(svg) {transform: rotate(180deg)}
+    .imaging {min-width: 0; margin-bottom: 1.15em}
+    .imaging h2 {max-width: 30em}
+    .operation {margin: 1em 0 1.7em}
+    button {
+        display: block;
+        margin-top: 1rem;
+        min-width: min(100%, 14.3em);
+        padding: .6em 1.45em;
+        min-height: 44px;
+        background: #6356f5;
+        box-shadow: 0 2px 3px #20295c30;
+        border-radius: 999px;
+        color: white;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: -.02em;
+        cursor: default;
+    }
+    .methods {display: flex; flex-wrap: wrap; gap: .45em; margin-top: .94em}
+    .methods button {min-width: 5em; margin: 0}
+    @media(max-width: 760px) {
+        .exam,.imaging,.operation {margin: 0}
+        .methods {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))}
+        .methods button {min-width: 0; padding-inline: .4em}
+    }
+</style>

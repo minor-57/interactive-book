@@ -17,7 +17,7 @@ const { t, titles } = atlas(lang);
         <title>{titles[page]} · {t.siteName}</title>
         <meta name="robots" content="noindex" />
     </head>
-    <body>
+    <body class="page-shell">
         <Header lang={lang} page={page} />
         {/* Pagefind индексирует содержимое main, пропускает блоки с data-pagefind-ignore и берёт заголовок из h1. */}
         <main class="wrap" data-pagefind-body>

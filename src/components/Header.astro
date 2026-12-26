@@ -1,5 +1,6 @@
 ---
-import { BookOpen, Search } from "lucide-astro";
+import { Search } from "lucide-astro";
+import logo from "../img/logo.png";
 import LangSwitcher from "./LangSwitcher.astro";
 import { atlas, type Page, type PageProps } from "../atlas";
 
@@ -9,20 +10,14 @@ const { t, link } = atlas(lang);
 const nav = ["home", "diseases", "methods", "about"] as const;
 ---
 
-{/* В фигурных скобках Astro вычисляет выражения при сборке. Например, {t.siteName} выводит название сайта. */}
-<header>
+<header class="bg-white">
     <div class="wrap flex items-center justify-between gap-4 py-5 flex-wrap">
-        <a
-            href={link("home")}
-            class="flex items-center gap-3 font-extrabold tracking-tight text-lg"
-        >
-            <span class="bg-indigo-600 text-white rounded-xl p-2.5">
-                <BookOpen size={24} />
-            </span>
-            {t.siteName}
+        <a href={link("home")} class="brand" aria-label={t.nav.home}>
+            <img src={logo.src} width={logo.width} height={logo.height}
+                alt={t.siteName} class="w-full h-auto" />
         </a>
         {/* map создаёт по ссылке на каждый пункт nav. aria-current отмечает текущую страницу. */}
-        <nav class="flex max-[960px]:order-last max-[960px]:w-full justify-between gap-3 lg:gap-9 text-sm max-sm:text-xs font-semibold">
+        <nav class="flex max-[1080px]:order-last max-[1080px]:w-full justify-between gap-3 lg:gap-9 text-sm max-sm:text-xs font-semibold">
             {nav.map((item) => (
                 <a
                     href={link(item)}
@@ -42,3 +37,8 @@ const nav = ["home", "diseases", "methods", "about"] as const;
         </div>
     </div>
 </header>
+
+<style>
+    /* Оставляем место для поиска и выбора языка в первой строке. */
+    .brand {width: min(300px, calc(100% - 8rem))}
+</style>

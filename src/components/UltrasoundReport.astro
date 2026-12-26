@@ -1,0 +1,20 @@
+---
+import StudyPanel from "./StudyPanel.astro";
+import type { Translation } from "../content";
+
+interface Props {
+    report: Translation["case001"]["ultrasound"];
+}
+const { report } = Astro.props;
+---
+
+<StudyPanel id="ultrasound" title={report.title}>
+    <p>{report.intro} <strong>{report.finding}</strong> {report.details}</p>
+    <p>{report.rightNodes}</p>
+    <p>{report.leftNodes}</p>
+    <p>{report.iliacNodes}</p>
+</StudyPanel>
+
+<style>
+    strong {color: #5746d6; font-weight: 700}
+</style>

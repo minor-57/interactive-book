@@ -1,0 +1,94 @@
+---
+import { ChevronLeft, ChevronRight } from "lucide-astro";
+import type { ImageMetadata } from "astro";
+import { translations, type Language } from "../content";
+
+interface Props {
+    id: string;
+    lang: Language;
+    label: string;
+    photos: ImageMetadata[];
+}
+
+const { id, lang, label, photos } = Astro.props;
+const { previousPhoto, nextPhoto } = translations[lang].viewer;
+---
+
+<div id={id} class="panel" data-photo-gallery inert data-pagefind-ignore>
+    <div class="clip">
+        <div class="gallery" role="group" aria-label={label}>
+            <div class="slides" tabindex="0" aria-label={label} role="group">
+                {photos.map((photo, i) => (
+                    <div class="slide">
+                        <img src={photo.src} width={photo.width} height={photo.height}
+                            loading="lazy" alt={label + " · " + (i + 1) + " / " + photos.length} />
+                    </div>
+                ))}
+            </div>
+            <div class="controls">
+                <button type="button" aria-label={previousPhoto} disabled><ChevronLeft /></button>
+                <span aria-live="polite" aria-atomic="true">1 / {photos.length}</span>
+                <button type="button" aria-label={nextPhoto} disabled={photos.length < 2}><ChevronRight /></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    for (const panel of document.querySelectorAll<HTMLElement>("[data-photo-gallery]")) {
+        const toggle = document.querySelector<HTMLButtonElement>(`button[aria-controls="${panel.id}"]`)!;
+        const slides = panel.querySelector<HTMLElement>(".slides")!;
+        const [prev, next] = Array.from(panel.querySelectorAll("button"));
+        const counter = panel.querySelector("span")!;
+        const count = slides.children.length;
+        let index = 0;
+
+        function expand(open: boolean) {
+            toggle.setAttribute("aria-expanded", String(open));
+            panel.inert = !open;
+            if (!open) toggle.focus({ preventScroll: true });
+        }
+        toggle.addEventListener("click", () => expand(panel.inert));
+
+        // Нативная прокрутка поддерживает свайп. Счётчик обновляется и при прокрутке пальцем.
+        slides.addEventListener("scroll", () => {
+            const current = Math.round(slides.scrollLeft / slides.clientWidth);
+            if (current === index || current < 0 || current >= count) return;
+            index = current;
+            counter.textContent = (index + 1) + " / " + count;
+            prev.disabled = index === 0;
+            next.disabled = index === count - 1;
+        });
+        function move(step: number) {
+            slides.scrollTo({ left: (index + step) * slides.clientWidth });
+        }
+        prev.addEventListener("click", () => move(-1));
+        next.addEventListener("click", () => move(1));
+        panel.addEventListener("keydown", event => {
+            if (event.key === "Escape") expand(false);
+            if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault();
+                move(event.key === "ArrowRight" ? 1 : -1);
+            }
+        });
+    }
+</script>
+
+<style>
+    .panel {display:grid; grid-template-rows:0fr; transition:grid-template-rows .32s ease}
+    .panel:not([inert]) {grid-template-rows:1fr}
+    .clip {min-height:0; overflow:hidden}
+    .gallery {margin-top:16px; max-width:540px; background:white; border:1px solid #dfe4ef; border-radius:20px; overflow:hidden}
+    .slides {display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; scroll-behavior:smooth; background:#eef1f7}
+    .slides:focus-visible {outline:3px solid #6356f5; outline-offset:-3px}
+    .slide {flex:0 0 100%; min-width:0; scroll-snap-align:start}
+    img {width:100%; height:min(62svh, 558px, 112vw); object-fit:contain}
+    .controls {display:flex; align-items:center; justify-content:center; gap:24px; padding:10px; font-size:1rem; font-weight:600; font-variant-numeric:tabular-nums}
+    button {display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#efedff; color:#5144d5}
+    button:hover:enabled {background:#6356f5; color:white}
+    button:disabled {opacity:.4; cursor:default}
+    @media(prefers-reduced-motion:reduce) {
+        .panel {transition:none}
+        .slides {scroll-behavior:auto}
+    }
+</style>

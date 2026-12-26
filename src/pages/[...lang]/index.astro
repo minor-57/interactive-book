@@ -1,5 +1,5 @@
 ---
-import { BookOpen, ClipboardPlus, ScanLine, ArrowUpRight, Layers, ArrowRight } from "lucide-astro";
+import { BookOpen, ClipboardPlus, ScanLine, ArrowUpRight } from "lucide-astro";
 import AtlasLayout from "../../layouts/AtlasLayout.astro";
 import Book from "../../components/Book.astro";
 import SearchBox from "../../components/SearchBox.astro";
@@ -28,8 +28,7 @@ const cards = [
             <p class="mt-5 max-w-[470px] md:text-lg">{t.book.summary}</p>
             <SearchBox lang={lang} />
         </div>
-        {/* Передаём массив строк дочернему компоненту Book.astro через свойство title. */}
-        <Book title={t.book.cover} />
+        <Book title={t.book.title} />
     </section>
     <h2 class="mt-10 mb-6">{t.book.sections}</h2>
     <div class="grid md:grid-cols-2 gap-5">
@@ -49,14 +48,4 @@ const cards = [
             </a>
         ))}
     </div>
-    <a href={link("case001")} class="card mt-5">
-        <span class="icon">
-            <Layers />
-        </span>
-        <span>
-            <small>{t.case001.label}</small>
-            <b>{t.case001.title}</b>
-        </span>
-        <ArrowRight class="ml-auto shrink-0" />
-    </a>
 </AtlasLayout>

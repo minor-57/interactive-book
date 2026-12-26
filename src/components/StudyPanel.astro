@@ -1,0 +1,61 @@
+---
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+<section id={id} data-study-panel inert aria-labelledby={id + "-title"}>
+    <div class="clip">
+        <div class="report">
+            <h3 id={id + "-title"}>{title}</h3>
+            <slot />
+        </div>
+    </div>
+</section>
+
+<script>
+    // В ряду методов раскрываем только выбранный, чтобы результат был рядом с кнопкой.
+    const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-study-panel]"));
+    for (const panel of panels) {
+        const button = document.querySelector<HTMLButtonElement>(`button[aria-controls="${panel.id}"]`)!;
+        function setOpen(open: boolean) {
+            button.setAttribute("aria-expanded", String(open));
+            panel.inert = !open;
+        }
+        button.addEventListener("click", () => {
+            const opening = panel.inert;
+            for (const other of panels) {
+                if (other !== panel && other.parentElement === panel.parentElement && !other.inert) {
+                    other.dispatchEvent(new Event("collapse"));
+                }
+            }
+            setOpen(opening);
+        });
+        panel.addEventListener("collapse", () => setOpen(false));
+        function onKey(event: KeyboardEvent) {
+            if (event.key !== "Escape" || panel.querySelector("dialog[open]")) return;
+            setOpen(false);
+            button.focus();
+        }
+        button.addEventListener("keydown", onKey);
+        panel.addEventListener("keydown", onKey);
+    }
+</script>
+
+<style>
+    section {display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s ease}
+    section:not([inert]) {grid-template-rows: 1fr}
+    .clip {min-height: 0; overflow: hidden}
+    .report {
+        display: grid;
+        gap: 1em;
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 1rem;
+        padding: clamp(16px, 3vw, 32px);
+        border: 1px solid #e1e5ef;
+        border-radius: 20px;
+        background: #ffffffeb;
+    }
+    h3 {font-size: clamp(21px, 2vw, 28px); font-weight: 750; line-height: 1.25; letter-spacing: -.025em}
+    @media (prefers-reduced-motion: reduce) {
+        section {transition: none}
+    }
+</style>

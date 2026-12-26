@@ -5,10 +5,11 @@ import { atlas, type PageProps } from "../atlas";
 
 interface Props extends PageProps {
     title: string;
+    description?: string;
     // Оригинал и версия с пояснениями, в порядке кнопок на странице.
     images: [ImageMetadata, ImageMetadata];
 }
-const { lang, title, images } = Astro.props;
+const { lang, title, images, description } = Astro.props;
 const { t } = atlas(lang);
 ---
 
@@ -17,6 +18,7 @@ const { t } = atlas(lang);
     {images.map((img, i) => (
         <button
             class="rounded-full px-4 py-3 bg-slate-100 aria-pressed:bg-indigo-600 aria-pressed:text-white"
+            type="button"
             data-img={img.src}
             aria-pressed={i === 0}
         >
@@ -25,6 +27,7 @@ const { t } = atlas(lang);
     ))}
 </div>
 <button
+    type="button"
     id="zoom"
     class="relative rounded-2xl overflow-hidden bg-black"
 >
@@ -42,6 +45,7 @@ const { t } = atlas(lang);
     </span>
 </button>
 {/* Форма с method="dialog" закрывает окно без отправки данных на сервер. */}
+{description && <p data-scan-description hidden aria-live="polite">{description}</p>}
 <dialog>
     <form method="dialog">
         <button
@@ -59,13 +63,15 @@ const { t } = atlas(lang);
 <script is:inline>
     const scan = document.querySelector("#scan"),
         modal = document.querySelector("dialog");
+    const description = document.querySelector("[data-scan-description]");
     const choices =
         document.querySelectorAll("[data-img]");
     choices.forEach(
-        (btn) =>
+        (btn, index) =>
             (btn.onclick = () => {
                 // Браузер даёт доступ к атрибуту data-img через dataset.img. Меняем снимок без перезагрузки.
                 scan.src = btn.dataset.img;
+                if (description) description.hidden = index !== 1;
                 choices.forEach((other) =>
                     other.setAttribute(
                         "aria-pressed",

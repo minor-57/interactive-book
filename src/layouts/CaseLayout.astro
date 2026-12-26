@@ -1,0 +1,63 @@
+---
+import "../style.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { atlas, type Page, type PageProps } from "../atlas";
+
+interface Props extends PageProps { page: Page }
+const { lang, page } = Astro.props;
+const { t, titles } = atlas(lang);
+const title = titles[page];
+---
+<!doctype html>
+<html lang={lang}>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>{title} · {t.siteName}</title>
+    </head>
+    <body>
+        <div class="sheet page-shell">
+            <Header lang={lang} page={page} />
+            <main class="wrap" data-pagefind-body>
+                <h1 class="sr-only" data-pagefind-meta="title">{title}</h1>
+                <slot />
+            </main>
+            <Footer lang={lang} />
+        </div>
+    </body>
+</html>
+
+<style>
+    .sheet {
+        position: relative;
+        isolation: isolate;
+        background: linear-gradient(122deg, white 23%, #d2dee7);
+    }
+    main {margin-top: clamp(28px, 4vw, 52px)}
+    .sheet::before, .sheet::after, main::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+    }
+    main::before {
+        top: 10.8%; right: 26%; width: 11vw; height: 9.8vw;
+        border-bottom-right-radius: 100%; background: #ffffff80;
+    }
+    .sheet::before {
+        right: 3%; top: 41%; width: 3.1vw; aspect-ratio: 1;
+        border-radius: 50%; background: linear-gradient(145deg,#32cfd0 50%,#82e5e6 50%);
+        box-shadow: -1vw 1vw 2vw #32cfd044;
+    }
+    .sheet::after {
+        bottom: 22%; right: 1%; width: 5.8vw; height: 2.5vw; border-radius: 99px;
+        transform: rotate(-46deg);
+        background: linear-gradient(90deg,#ffc3b5 40%,#ff9983 40% 60%,#ff6446 60%);
+        box-shadow: -1vw -.3vw 1.5vw #ff775644;
+    }
+    @media(max-width: 760px) {
+        main {margin-top: 12px}
+        .sheet::before,.sheet::after {display:none}
+    }
+</style>
