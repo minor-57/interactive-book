@@ -1,5 +1,6 @@
 ---
-import { Expand, X } from "lucide-astro";
+import ImageZoom from "./ImageZoom.astro";
+import { Expand } from "lucide-astro";
 import type { ImageMetadata } from "astro";
 import { atlas, type PageProps } from "../atlas";
 
@@ -13,77 +14,56 @@ const { lang, title, images, description } = Astro.props;
 const { t } = atlas(lang);
 ---
 
-<div class="flex gap-2 text-sm flex-wrap">
-    {/* В data-img записываем адрес снимка для скрипта ниже. aria-pressed отмечает выбранную кнопку. */}
-    {images.map((img, i) => (
-        <button
-            class="rounded-full px-4 py-3 bg-slate-100 aria-pressed:bg-indigo-600 aria-pressed:text-white"
-            type="button"
-            data-img={img.src}
-            aria-pressed={i === 0}
-        >
-            {i === 0 ? t.viewer.original : t.viewer.annotated}
-        </button>
-    ))}
-</div>
-<button
-    type="button"
-    id="zoom"
-    class="relative rounded-2xl overflow-hidden bg-black"
->
-    <img
-        id="scan"
-        class="w-full max-h-[65vh] object-contain"
-        src={images[0].src}
-        alt={title}
-    />
-    <span
-        class="absolute bottom-3 right-3 bg-black/70 text-white p-3 rounded-full"
-        aria-label={t.viewer.zoom}
+<div class="contents" data-scan-viewer>
+    <div class="flex gap-2 text-sm flex-wrap">
+        {/* В data-img записываем адрес снимка для скрипта ниже. aria-pressed отмечает выбранную кнопку. */}
+        {images.map((img, i) => (
+            <button
+                class="rounded-full px-4 py-3 bg-slate-100 aria-pressed:bg-indigo-600 aria-pressed:text-white"
+                type="button"
+                data-img={img.src}
+                aria-pressed={i === 0}
+            >
+                {i === 0 ? t.viewer.original : t.viewer.annotated}
+            </button>
+        ))}
+    </div>
+    <button
+        type="button"
+        data-zoom
+        class="relative rounded-2xl overflow-hidden bg-black"
     >
-        <Expand />
-    </span>
-</button>
-{/* Форма с method="dialog" закрывает окно без отправки данных на сервер. */}
-{description && <p data-scan-description hidden aria-live="polite">{description}</p>}
-<dialog>
-    <form method="dialog">
-        <button
-            class="absolute top-2 right-2 bg-black/80 p-3 rounded-full"
-            aria-label={t.viewer.close}
+        <img
+            data-scan
+            class="w-full max-h-[65vh] object-contain"
+            src={images[0].src}
+            alt={title}
+        />
+        <span
+            class="absolute bottom-3 right-3 bg-black/70 text-white p-3 rounded-full"
+            aria-label={t.viewer.zoom}
         >
-            <X />
-        </button>
-    </form>
-    <img
-        alt={title}
-        class="max-h-[92vh] object-contain"
-    />
-</dialog>
-<script is:inline>
-    const scan = document.querySelector("#scan"),
-        modal = document.querySelector("dialog");
-    const description = document.querySelector("[data-scan-description]");
-    const choices =
-        document.querySelectorAll("[data-img]");
-    choices.forEach(
-        (btn, index) =>
-            (btn.onclick = () => {
-                // Браузер даёт доступ к атрибуту data-img через dataset.img. Меняем снимок без перезагрузки.
-                scan.src = btn.dataset.img;
+            <Expand />
+        </span>
+    </button>
+    {description && <p data-scan-description hidden aria-live="polite">{description}</p>}
+    <ImageZoom lang={lang} />
+</div>
+
+<script>
+    // У каждого исследования свои кнопки, снимок, описание и окно увеличения.
+    for (const viewer of document.querySelectorAll("[data-scan-viewer]")) {
+        const scan = viewer.querySelector<HTMLImageElement>("[data-scan]")!;
+        const description = viewer.querySelector<HTMLElement>("[data-scan-description]");
+        const choices = viewer.querySelectorAll<HTMLButtonElement>("[data-img]");
+
+        choices.forEach((button, index) => {
+            button.addEventListener("click", () => {
+                scan.src = button.dataset.img!;
                 if (description) description.hidden = index !== 1;
-                choices.forEach((other) =>
-                    other.setAttribute(
-                        "aria-pressed",
-                        String(other === btn),
-                    ),
-                );
-            }),
-    );
-    document.querySelector("#zoom").onclick =
-        () => {
-            modal.querySelector("img").src =
-                scan.src;
-            modal.showModal();
-        };
+                choices.forEach(other => other.setAttribute("aria-pressed", String(other === button)));
+            });
+        });
+
+    }
 </script>

@@ -8,6 +8,7 @@ export interface PageProps {
 export const routes = {
     home: "",
     diseases: "diseases",
+    osteosarcoma: "diseases/osteosarcoma",
     methods: "methods",
     case001: "cases/001",
     mri: "methods/mri",
@@ -37,6 +38,7 @@ export function atlas(lang: Language) {
     const titles = {
         home: t.book.title,
         diseases: t.nav.diseases,
+        osteosarcoma: t.diseases.osteosarcoma.title,
         methods: t.nav.methods,
         case001: t.case001.title,
         mri: t.methods.mri,

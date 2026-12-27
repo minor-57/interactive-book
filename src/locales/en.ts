@@ -23,6 +23,51 @@ export default {
     },
     diseases: {
         boneTumors: "Bone tumors",
+        description: "Description",
+        diagnostics: "Diagnostic considerations",
+        cases: "Clinical cases",
+        source: "Source",
+        osteosarcoma: {
+            title: "Osteosarcoma",
+            overview: "Osteosarcoma is a malignant tumor whose cells produce osteoid, an immature bone matrix. It most often affects the long bones of the limbs, especially near the knee.",
+            symptoms: "Symptoms may include bone or joint pain, swelling and limited movement. A tumor in the lower limb may cause a limp.",
+            imaging: [
+                {
+                    title: "Ultrasound",
+                    findings: [
+                        "Periosteal elevation",
+                        "Soft tissue component of the tumor",
+                        "Relationship of the tumor to surrounding tissues and major vessels",
+                        "Assessment of regional lymph nodes, liver, retroperitoneum and pelvis",
+                        "Color Doppler imaging",
+                        "Visualization of tumor vessels and assessment of blood flow",
+                    ],
+                },
+                {
+                    title: "Computed tomography (CT)",
+                    findings: [
+                        "Precise measurement of **tumor size**",
+                        "Tumor infiltration of adjacent organs and tissues",
+                        "Enlarged lymph nodes and **distant metastases**, particularly in the lungs",
+                        "Bone remodeling and areas of reduced bone mineralization",
+                        "**Periosteal reaction**",
+                        "Detection of bone involvement when radiographic findings are inconclusive",
+                    ],
+                },
+                {
+                    title: "Radiography",
+                    findings: [
+                        "Lesion margins and possible **skip metastases** along the bone",
+                        "Assessment of the medullary canal",
+                        "**Codman triangle**",
+                        "Bone destruction and **periosteal reaction**",
+                        "Pathologic fracture",
+                        "Spicules and sequestra",
+                        "Malignant pleuritis with rib involvement",
+                    ],
+                },
+            ],
+        },
     },
     case001: {
         label: "Clinical case 1",
@@ -32,7 +77,14 @@ export default {
         examHeading: "Clinical examination on admission",
         appearance: "Patient appearance",
         imagesHeading: "Initial imaging studies",
-        scans: ["Ultrasound","MRI","Chest CT","Bone scan"],
+        scans: ["Ultrasound","MRI","CT","X-ray"],
+        xrayDescription: "Marked osteosclerotic changes in the right iliac wing with a spiculated periosteal reaction measure 110×60 mm in the frontal plane. The right sacroiliac joint space is irregularly narrowed. Radiographic signs of a tumor of the right ilium.",
+        ct: {
+            title: "Computed tomography",
+            description: "Diffuse infiltrative involvement of the right iliac wing extends slightly into the body of the ilium. The overall extent is approximately 125×90 mm.",
+            conclusionLabel: "Impression:",
+            conclusion: "CT features of a large tumor of the right ilium with a periosteal reaction and an extraosseous component.",
+        },
         mriDescription: "The right iliac wing shows diffusely heterogeneous MR signal and destructive changes with a soft tissue component measuring 96×85×73 mm that enhances intensely after contrast administration. The lateral sacrum at the right sacroiliac joint also shows heterogeneity, contrast enhancement and destructive changes. The tumor infiltrates the right gluteus minimus, gluteus medius, iliacus and piriformis muscles.",
         ultrasound: {
             title: "Ultrasound of soft tissues and inguinal and iliac lymph nodes",
@@ -62,6 +114,8 @@ export default {
         nextPhoto: "Next photo",
         original: "Original",
         annotated: "Annotated",
+        zoomOut: "Zoom out",
+        resetZoom: "Reset zoom",
         zoom: "Enlarge",
         close: "Close",
     },

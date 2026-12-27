@@ -1,0 +1,131 @@
+---
+import { Minus, Plus, X } from "lucide-astro";
+import { translations, type Language } from "../content";
+
+interface Props { lang: Language }
+const { viewer } = translations[Astro.props.lang];
+---
+
+<dialog data-image-zoom data-pagefind-ignore aria-label={viewer.zoom}>
+    <div class="toolbar">
+        <button type="button" data-out aria-label={viewer.zoomOut}><Minus /></button>
+        <button type="button" data-reset autofocus aria-label={viewer.resetZoom}>100%</button>
+        <button type="button" data-in aria-label={viewer.zoom}><Plus /></button>
+        <button type="button" data-close aria-label={viewer.close}><X /></button>
+    </div>
+    <div class="stage"><img alt="" draggable="false" /></div>
+</dialog>
+
+<script>
+    type Point = { x: number; y: number };
+
+    for (const modal of document.querySelectorAll<HTMLDialogElement>("[data-image-zoom]")) {
+        const stage = modal.querySelector<HTMLElement>(".stage")!;
+        const image = modal.querySelector("img")!;
+        const plus = modal.querySelector<HTMLButtonElement>("[data-in]")!;
+        const minus = modal.querySelector<HTMLButtonElement>("[data-out]")!;
+        const reset = modal.querySelector<HTMLButtonElement>("[data-reset]")!;
+        const pointers = new Map<number, Point>();
+        let scale = 1, x = 0, y = 0;
+
+        // Не даём увести снимок за край окна. При 100% он целиком помещается в область просмотра.
+        function draw() {
+            const dx = Math.max(0, (image.offsetWidth * scale - stage.clientWidth) / 2);
+            const dy = Math.max(0, (image.offsetHeight * scale - stage.clientHeight) / 2);
+            x = Math.max(-dx, Math.min(dx, x));
+            y = Math.max(-dy, Math.min(dy, y));
+            image.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+            reset.textContent = Math.round(scale * 100) + "%";
+            minus.disabled = scale <= 1;
+            plus.disabled = scale >= 6;
+            stage.style.cursor = scale > 1 ? "grab" : "default";
+        }
+
+        // При вращении колеса или жесте двумя пальцами сохраняем точку под курсором.
+        function zoom(value: number, anchor: Point = { x: 0, y: 0 }) {
+            const next = Math.min(6, Math.max(1, value));
+            x = anchor.x + (x - anchor.x) * next / scale;
+            y = anchor.y + (y - anchor.y) * next / scale;
+            scale = next;
+            draw();
+        }
+        function point(event: MouseEvent) {
+            const rect = stage.getBoundingClientRect();
+            return { x: event.clientX - rect.left - rect.width / 2, y: event.clientY - rect.top - rect.height / 2 };
+        }
+
+        // Читаем src при открытии, чтобы учитывать переключение на снимок с пояснениями.
+        modal.parentElement!.querySelectorAll<HTMLButtonElement>("[data-zoom]").forEach(trigger => {
+            trigger.addEventListener("click", () => {
+                const source = trigger.querySelector("img")!;
+                image.src = source.src;
+                image.alt = source.alt;
+                modal.showModal();
+                zoom(1);
+            });
+        });
+        modal.querySelector("[data-close]")!.addEventListener("click", () => modal.close());
+        modal.addEventListener("close", () => pointers.clear());
+        image.addEventListener("load", draw);
+        new ResizeObserver(draw).observe(stage);
+        plus.onclick = () => zoom(scale + .5);
+        minus.onclick = () => zoom(scale - .5);
+        reset.onclick = () => zoom(1);
+        modal.addEventListener("keydown", event => {
+            event.stopPropagation();
+            switch (event.key) {
+                case "+": case "=": zoom(scale + .5); break;
+                case "-": zoom(scale - .5); break;
+                case "0": zoom(1); break;
+                case "ArrowLeft": x += 60; break;
+                case "ArrowRight": x -= 60; break;
+                case "ArrowUp": y += 60; break;
+                case "ArrowDown": y -= 60; break;
+                default: return;
+            }
+            event.preventDefault();
+            draw();
+        });
+        stage.addEventListener("wheel", event => {
+            event.preventDefault();
+            zoom(scale * Math.exp(-event.deltaY * .002), point(event));
+        }, { passive: false });
+        stage.addEventListener("dblclick", event => zoom(scale > 1 ? 1 : 2, point(event)));
+        stage.addEventListener("pointerdown", event => {
+            if (event.button !== 0 || pointers.size >= 2) return;
+            stage.setPointerCapture(event.pointerId);
+            pointers.set(event.pointerId, point(event));
+        });
+        stage.addEventListener("pointermove", event => {
+            const old = pointers.get(event.pointerId);
+            if (!old) return;
+            const current = point(event);
+            pointers.set(event.pointerId, current);
+            const other = Array.from(pointers.values()).find(p => p !== current);
+            if (other) {
+                const distance = (p: Point) => Math.hypot(p.x - other.x, p.y - other.y);
+                zoom(scale * distance(current) / Math.max(1, distance(old)), other);
+            } else {
+                x += current.x - old.x;
+                y += current.y - old.y;
+                draw();
+            }
+        });
+        stage.addEventListener("lostpointercapture", event => pointers.delete(event.pointerId));
+    }
+</script>
+
+<style>
+    :global(html:has(dialog[data-image-zoom][open])) {overflow: hidden}
+    dialog {width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0; background: #090b10}
+    dialog[open] {display: grid; grid-template-rows: auto minmax(0, 1fr)}
+    .toolbar {display: flex; align-items: center; justify-content: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 8px 10px; background: #161a25}
+    button {display: grid; place-items: center; background: #2b3041; color: white; width: 44px; height: 44px; border-radius: 50%}
+    button:hover:enabled {background: #5144d5}
+    button:disabled {opacity: .45; cursor: default}
+    [data-reset] {width: 76px; border-radius: 24px; font-size: 16px; font-variant-numeric: tabular-nums}
+    [data-close] {position: absolute; right: 12px}
+    .stage {display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; touch-action: none; user-select: none}
+    img {width: auto; height: auto; max-height: 100%; max-width: 100%; pointer-events: none}
+    @media (max-width: 340px) {[data-close] {position: static}}
+</style>

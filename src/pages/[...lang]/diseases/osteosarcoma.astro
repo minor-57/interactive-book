@@ -1,0 +1,57 @@
+---
+import ArticleLayout from "../../../layouts/ArticleLayout.astro";
+import CaseCard from "../../../components/CaseCard.astro";
+import { languagePaths, atlas, type PageProps } from "../../../atlas";
+
+export const getStaticPaths = languagePaths;
+type Props = PageProps;
+const { lang } = Astro.props;
+const { diseases } = atlas(lang).t;
+const disease = diseases.osteosarcoma;
+---
+
+<ArticleLayout lang={lang} page="osteosarcoma">
+    <section>
+        <h2>{diseases.description}</h2>
+        <p>{disease.overview}</p>
+        <p>{disease.symptoms}</p>
+    </section>
+    <section>
+        <h2>{diseases.diagnostics}</h2>
+        {disease.imaging.map(method => (
+            <section class="method">
+                <h3>{method.title}</h3>
+                <ul>
+                    {method.findings.map(item => (
+                        <li>
+                            {/* Выделяем фрагменты между ** без вставки HTML из словаря. */}
+                            {item.split("**").map((part, i) => i % 2 ? <strong>{part}</strong> : part)}
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        ))}
+    </section>
+    <section>
+        <h2>{diseases.cases}</h2>
+        <CaseCard lang={lang} />
+    </section>
+</ArticleLayout>
+
+<style>
+    section {display: grid; gap: 14px}
+    p {max-width: 80ch}
+    .method {
+        grid-template-columns: minmax(0, 1fr);
+        padding: clamp(18px, 2.5vw, 32px);
+        border: 1px solid #e1e5ef;
+        border-radius: 20px;
+    }
+    h3 {font-size: clamp(20px, 1.8vw, 25px); font-weight: 750; line-height: 1.25; letter-spacing: -.025em}
+    ul {list-style: disc; padding-left: 1.15em; color: #555f77; line-height: 1.65}
+    li + li {margin-top: .45em}
+    li::marker, strong {color: #5746d6}
+    @media (min-width: 960px) {
+        .method {grid-template-columns: 29% 1fr; gap: 32px}
+    }
+</style>

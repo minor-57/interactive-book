@@ -12,7 +12,7 @@ const { link, t, titles } = atlas(lang);
         {/* Путь к текущей странице и заголовок общие для всех внутренних разделов. */}
         <div class="flex flex-wrap gap-2 text-sm text-indigo-700">
             <a href={link("home")}>{t.nav.home}</a>
-            {page === "case001" && <a href={link("diseases")}>/ {t.nav.diseases}</a>}
+            {(page === "case001" || page === "osteosarcoma") && <a href={link("diseases")}>/ {t.nav.diseases}</a>}
             {(page === "mri" || page === "xray") && (
                 <a href={link("methods")}>/ {t.nav.methods}</a>
             )}{" "}

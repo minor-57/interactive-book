@@ -6,7 +6,7 @@ import { atlas, type Page, type PageProps } from "../atlas";
 
 interface Props extends PageProps { page: Page }
 const { lang, page } = Astro.props;
-const { t, titles } = atlas(lang);
+const { t, titles, link } = atlas(lang);
 const title = titles[page];
 ---
 <!doctype html>
@@ -21,6 +21,12 @@ const title = titles[page];
         <div class="sheet page-shell">
             <Header lang={lang} page={page} />
             <main class="wrap" data-pagefind-body>
+                <div class="mb-6 flex flex-wrap gap-2 text-sm text-indigo-700" data-pagefind-ignore>
+                    <a href={link("home")}>{t.nav.home}</a>
+                    <a href={link("diseases")}>/ {t.nav.diseases}</a>
+                    <a href={link("osteosarcoma")}>/ {titles.osteosarcoma}</a>
+                    <span>/ {t.case001.label}</span>
+                </div>
                 <h1 class="sr-only" data-pagefind-meta="title">{title}</h1>
                 <slot />
             </main>
