@@ -1,4 +1,5 @@
 ---
+import PhotoGallery from "./PhotoGallery.astro";
 import ImageZoom from "./ImageZoom.astro";
 import { Expand } from "lucide-astro";
 import type { ImageMetadata } from "astro";
@@ -8,46 +9,53 @@ interface Props extends PageProps {
     title: string;
     description?: string;
     // Оригинал и версия с пояснениями, в порядке кнопок на странице.
-    images: [ImageMetadata, ImageMetadata];
+    images: [ImageMetadata | ImageMetadata[], ImageMetadata];
 }
 const { lang, title, images, description } = Astro.props;
 const { t } = atlas(lang);
+const [original, annotated] = images;
+const gallery = Array.isArray(original) ? original : null;
+const labels = [gallery ? t.viewer.originals : t.viewer.original, t.viewer.annotated];
 ---
 
 <div class="contents" data-scan-viewer>
     <div class="flex gap-2 text-sm flex-wrap">
-        {/* В data-img записываем адрес снимка для скрипта ниже. aria-pressed отмечает выбранную кнопку. */}
-        {images.map((img, i) => (
+        {labels.map((label, i) => (
             <button
                 class="rounded-full px-4 py-3 bg-slate-100 aria-pressed:bg-indigo-600 aria-pressed:text-white"
                 type="button"
-                data-img={img.src}
+                data-mode={i === 0 ? "original" : "annotated"}
                 aria-pressed={i === 0}
             >
-                {i === 0 ? t.viewer.original : t.viewer.annotated}
+                {label}
             </button>
         ))}
     </div>
-    <button
-        type="button"
-        data-zoom
-        class="relative rounded-2xl overflow-hidden bg-black"
-    >
-        <img
-            data-scan
-            class="w-full max-h-[65vh] object-contain"
-            src={images[0].src}
-            alt={title}
-        />
-        <span
-            class="absolute bottom-3 right-3 bg-black/70 text-white p-3 rounded-full"
-            aria-label={t.viewer.zoom}
-        >
-            <Expand />
-        </span>
-    </button>
-    {description && <p data-scan-description hidden aria-live="polite">{description}</p>}
-    <ImageZoom lang={lang} />
+    {gallery && (
+        <div data-originals>
+            <PhotoGallery lang={lang} label={title} photos={gallery} />
+        </div>
+    )}
+    {/* Область увеличения отделена от слайдера, у которого своё окно просмотра. */}
+    <div data-single hidden={!!gallery}>
+        <button type="button" data-zoom class="relative w-full rounded-2xl overflow-hidden bg-black">
+            <img data-scan class="w-full max-h-[65vh] object-contain"
+                src={Array.isArray(original) ? annotated.src : original.src}
+                data-original={Array.isArray(original) ? undefined : original.src}
+                data-annotated={annotated.src}
+                alt={title} />
+            <span class="absolute bottom-3 right-3 bg-black/70 text-white p-3 rounded-full"
+                aria-label={t.viewer.zoom}>
+                <Expand />
+            </span>
+        </button>
+        <ImageZoom lang={lang} />
+    </div>
+    {(description || Astro.slots.has("default")) && (
+        <div data-scan-description hidden aria-live="polite">
+            <slot><p>{description}</p></slot>
+        </div>
+    )}
 </div>
 
 <script>
@@ -55,12 +63,20 @@ const { t } = atlas(lang);
     for (const viewer of document.querySelectorAll("[data-scan-viewer]")) {
         const scan = viewer.querySelector<HTMLImageElement>("[data-scan]")!;
         const description = viewer.querySelector<HTMLElement>("[data-scan-description]");
-        const choices = viewer.querySelectorAll<HTMLButtonElement>("[data-img]");
+        const gallery = viewer.querySelector<HTMLElement>("[data-originals]");
+        const single = viewer.querySelector<HTMLElement>("[data-single]")!;
+        const choices = viewer.querySelectorAll<HTMLButtonElement>("[data-mode]");
 
-        choices.forEach((button, index) => {
+        choices.forEach(button => {
             button.addEventListener("click", () => {
-                scan.src = button.dataset.img!;
-                if (description) description.hidden = index !== 1;
+                const annotated = button.dataset.mode === "annotated";
+                if (gallery) {
+                    gallery.hidden = annotated;
+                    single.hidden = !annotated;
+                } else {
+                    scan.src = annotated ? scan.dataset.annotated! : scan.dataset.original!;
+                }
+                if (description) description.hidden = !annotated;
                 choices.forEach(other => other.setAttribute("aria-pressed", String(other === button)));
             });
         });

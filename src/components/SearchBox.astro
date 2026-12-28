@@ -17,7 +17,7 @@ const keywords: Record<Page, string> = {
     case001: [
         t.diseases.boneTumors, t.case001.label, t.case001.title,
         t.methods.mri, t.methods.xray, t.case001.patient, t.case001.history,
-        ...t.case001.scans, ...Object.values(t.case001.ultrasound), t.case001.mriDescription, t.case001.xrayDescription, ...Object.values(t.case001.ct), t.case001.diagnosis,
+        ...t.case001.scans, ...Object.values(t.case001.ultrasound), t.case001.mriDescription, t.case001.xrayDescription, t.case001.ridDescription, ...Object.values(t.case001.ct), t.case001.diagnosis,
         t.case001.treatment, t.case001.surgery, t.case001.followUp, t.case001.outcome,
     ].join(" "),
     mri: "",

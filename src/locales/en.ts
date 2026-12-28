@@ -77,7 +77,8 @@ export default {
         examHeading: "Clinical examination on admission",
         appearance: "Patient appearance",
         imagesHeading: "Initial imaging studies",
-        scans: ["Ultrasound","MRI","CT","X-ray"],
+        scans: ["Ultrasound","MRI","CT","X-ray","Radionuclide imaging"],
+        ridDescription: "Heterogeneously increased radiotracer uptake is seen in the region of the iliac bone.",
         xrayDescription: "Marked osteosclerotic changes in the right iliac wing with a spiculated periosteal reaction measure 110×60 mm in the frontal plane. The right sacroiliac joint space is irregularly narrowed. Radiographic signs of a tumor of the right ilium.",
         ct: {
             title: "Computed tomography",
@@ -112,6 +113,7 @@ export default {
     viewer: {
         previousPhoto: "Previous photo",
         nextPhoto: "Next photo",
+        originals: "Images",
         original: "Original",
         annotated: "Annotated",
         zoomOut: "Zoom out",

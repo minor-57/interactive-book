@@ -77,7 +77,8 @@ export default {
         examHeading: "入院时临床检查",
         appearance: "患者外观",
         imagesHeading: "初始影像学检查",
-        scans: ["超声","磁共振","CT","X线"],
+        scans: ["超声","磁共振","CT","X线","核素显像"],
+        ridDescription: "髂骨投影区可见放射性药物摄取不均匀增高。",
         xrayDescription: "右侧髂骨翼可见明显骨硬化改变，伴针状骨膜反应，正位测量范围为110×60毫米。右侧骶髂关节间隙不均匀变窄。X线表现提示右侧髂骨肿瘤。",
         ct: {
             title: "计算机断层扫描",
@@ -112,6 +113,7 @@ export default {
     viewer: {
         previousPhoto: "上一张照片",
         nextPhoto: "下一张照片",
+        originals: "原始影像",
         original: "原图",
         annotated: "标注图",
         zoomOut: "缩小",

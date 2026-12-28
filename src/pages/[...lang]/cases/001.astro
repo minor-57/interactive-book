@@ -3,6 +3,7 @@ import StudyPanel from "../../../components/StudyPanel.astro";
 import ScanViewer from "../../../components/ScanViewer.astro";
 import originalXray from "../../../img/rg/osteosarcoma-rg-case-1.png";
 import annotatedXray from "../../../img/rg/osteosarcoma-rg-desc-case-1.png";
+import annotatedCT from "../../../img/kt/osteosarcoma-kt-case-1-desc.png";
 import originalMRI from "../../../img/mrt/osteosarcoma-mrt-case-1.jpg";
 import annotatedMRI from "../../../img/mrt/osteosarcoma-mrt-case-1-decr.png";
 import UltrasoundReport from "../../../components/UltrasoundReport.astro";
@@ -16,14 +17,14 @@ export const getStaticPaths = languagePaths;
 type Props = PageProps;
 const { lang } = Astro.props;
 const { case001: study, methods } = atlas(lang).t;
-const [ultrasound, mri, ct, xray] = study.scans;
+const [ultrasound, mri, ct, xray, rid] = study.scans;
 
 // Берём только фотографии этого случая и сортируем по номеру в имени файла.
 const files = import.meta.glob<ImageMetadata>("../../../img/photo/osteosarcoma-pacient-case-1-*.png", {
     eager: true,
     import: "default",
 });
-const ctFiles = import.meta.glob<ImageMetadata>("../../../img/kt/osteosarcoma-kt-case-1-*.png", {
+const ctFiles = import.meta.glob<ImageMetadata>("../../../img/kt/osteosarcoma-kt-case-1-[0-9]*.png", {
     eager: true,
     import: "default",
 });
@@ -68,6 +69,10 @@ const ctImages = sortedImages(ctFiles);
                     {xray}
                     <ChevronDown size={20} aria-hidden="true" />
                 </button>
+                <button type="button" class="toggle" aria-expanded="false" aria-controls="rid">
+                    {rid}
+                    <ChevronDown size={20} aria-hidden="true" />
+                </button>
             </div>
             <UltrasoundReport report={study.ultrasound} />
             <StudyPanel id="mri" title={methods.mri}>
@@ -75,13 +80,17 @@ const ctImages = sortedImages(ctFiles);
                     images={[originalMRI, annotatedMRI]} description={study.mriDescription} />
             </StudyPanel>
             <StudyPanel id="ct" title={study.ct.title}>
-                <PhotoGallery lang={lang} label={study.ct.title} photos={ctImages} />
-                <p>{study.ct.description}</p>
-                <p><b>{study.ct.conclusionLabel}</b> {study.ct.conclusion}</p>
+                <ScanViewer lang={lang} title={study.ct.title} images={[ctImages, annotatedCT]}>
+                    <p>{study.ct.description}</p>
+                    <p class="mt-4"><b>{study.ct.conclusionLabel}</b> {study.ct.conclusion}</p>
+                </ScanViewer>
             </StudyPanel>
             <StudyPanel id="xray" title={methods.xray}>
                 <ScanViewer lang={lang} title={methods.xray}
                     images={[originalXray, annotatedXray]} description={study.xrayDescription} />
+            </StudyPanel>
+            <StudyPanel id="rid" title={rid}>
+                <p>{study.ridDescription}</p>
             </StudyPanel>
         </section>
 
